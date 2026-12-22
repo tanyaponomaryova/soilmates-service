@@ -15,7 +15,14 @@
   <body class="constructor-page">
     <div id="pageBackdrop" class="page-backdrop" hidden aria-hidden="true"></div>
     <div id="splash" class="splash" role="status" aria-live="polite" hidden>
-      <img class="splash__logo" src="img/logo-white.svg" alt="Soilmates" width="66" height="136" fetchpriority="high" />
+      <img
+        class="splash__logo"
+        src="img/logo-white.svg"
+        alt="Soilmates"
+        width="66"
+        height="136"
+        fetchpriority="high"
+      />
       <span class="sr-only">Загружаем план посадок…</span>
     </div>
     <!-- ========================== Шапка сервиса ========================== -->
@@ -26,14 +33,26 @@
         </div>
 
         <nav class="nav" id="mainNav" aria-label="Разделы сервиса">
-          <span class="nav__item is-disabled" aria-disabled="true" title="Площадка «Опушка» — недоступно">Площадка «Опушка»</span>
-          <span class="nav__item is-active is-disabled" aria-current="page" aria-disabled="true">Конструктор</span>
-          <span class="nav__item is-disabled" aria-disabled="true" title="Календарь — недоступно">Календарь</span>
-          <span class="nav__item is-disabled" aria-disabled="true" title="Огород — недоступно">Огород</span>
-          <span class="nav__item is-disabled" aria-disabled="true" title="Урожай — недоступно">Урожай</span>
+          <span
+            class="nav__item is-disabled"
+            aria-disabled="true"
+            title="Площадка «Опушка» — недоступно"
+            >Площадка «Опушка»</span
+          >
+          <span class="nav__item is-active is-disabled" aria-current="page" aria-disabled="true"
+            >Конструктор</span
+          >
+          <span class="nav__item is-disabled" aria-disabled="true" title="Календарь — недоступно"
+            >Календарь</span
+          >
+          <span class="nav__item is-disabled" aria-disabled="true" title="Огород — недоступно"
+            >Огород</span
+          >
+          <span class="nav__item is-disabled" aria-disabled="true" title="Урожай — недоступно"
+            >Урожай</span
+          >
         </nav>
       </div>
-
     </header>
 
     <!-- ========================== Экран 2.1: Конструктор ========================== -->
@@ -41,12 +60,7 @@
       <div class="page__head">
         <h1>План посадок</h1>
         <div class="segmented" role="group" aria-label="Режим плана">
-          <button
-            class="segmented__btn"
-            type="button"
-            data-mode="starter"
-            aria-pressed="false"
-          >
+          <button class="segmented__btn" type="button" data-mode="starter" aria-pressed="false">
             Стартовый набор
           </button>
           <button
@@ -84,11 +98,7 @@
             role="group"
             aria-label="Категории"
           ></div>
-          <ul
-            id="cultureList"
-            class="culture-list"
-            aria-label="Список культур"
-          ></ul>
+          <ul id="cultureList" class="culture-list" aria-label="Список культур"></ul>
         </section>
 
         <!-- Ячейки + подсказки -->
@@ -121,11 +131,7 @@
             <dt>Первый урожай</dt>
             <dd id="summaryFirst">—</dd>
           </div>
-          <button
-            id="saveBtn"
-            class="btn btn--primary btn--block"
-            type="button"
-          >
+          <button id="saveBtn" class="btn btn--primary btn--block" type="button">
             Сохранить план
           </button>
           <p id="saveStatus" class="save-status" aria-live="polite"></p>
@@ -133,31 +139,16 @@
       </div>
     </main>
 
-    <button
-      class="fab"
-      type="button"
-      disabled
-      title="Чат с агрономом недоступен в этой версии"
-    >
+    <button class="fab" type="button" disabled title="Чат с агрономом недоступен в этой версии">
       <span aria-hidden="true">?</span><span class="sr-only">Спросить агронома</span>
     </button>
 
     <!-- ========================== Экран 2.2: Карточка культуры ========================== -->
     <div id="modalCulture" class="modal" hidden>
-      <div
-        class="modal__card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cultureTitle"
-      >
+      <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="cultureTitle">
         <div class="modal__head">
           <h2 id="cultureTitle"></h2>
-          <button
-            class="modal__close"
-            type="button"
-            data-close="modalCulture"
-            aria-label="Закрыть"
-          >
+          <button class="modal__close" type="button" data-close="modalCulture" aria-label="Закрыть">
             ✕
           </button>
         </div>
@@ -166,19 +157,10 @@
         <dl id="cultureFacts" class="facts"></dl>
         <p id="cultureNote" class="muted"></p>
         <div class="modal__actions">
-          <button
-            id="cultureAdd"
-            class="btn btn--primary"
-            type="button"
-            data-autofocus
-          >
+          <button id="cultureAdd" class="btn btn--primary" type="button" data-autofocus>
             Добавить в ячейку
           </button>
-          <button
-            class="btn btn--secondary"
-            type="button"
-            data-close="modalCulture"
-          >
+          <button class="btn btn--secondary" type="button" data-close="modalCulture">
             Закрыть
           </button>
         </div>
@@ -188,26 +170,14 @@
 
     <!-- ========================== Экран 2.3: Кто посадит ========================== -->
     <div id="modalWho" class="modal" hidden>
-      <div
-        class="modal__card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="whoTitle"
-      >
+      <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="whoTitle">
         <div class="modal__head">
           <h2 id="whoTitle">Кто посадит?</h2>
-          <button
-            class="modal__close"
-            type="button"
-            data-close="modalWho"
-            aria-label="Закрыть"
-          >
+          <button class="modal__close" type="button" data-close="modalWho" aria-label="Закрыть">
             ✕
           </button>
         </div>
-        <p class="muted">
-          План сохранён.<br />Выберите, как растения попадут в ячейки.
-        </p>
+        <p class="muted">План сохранён.<br />Выберите, как растения попадут в ячейки.</p>
 
         <fieldset class="options">
           <legend class="sr-only">Кто посадит</legend>
@@ -236,12 +206,7 @@
         </label>
         <p id="plantDateNote" class="muted small"></p>
 
-        <button
-          id="whoConfirm"
-          class="btn btn--primary btn--block"
-          type="button"
-          data-autofocus
-        >
+        <button id="whoConfirm" class="btn btn--primary btn--block" type="button" data-autofocus>
           Подтвердить
         </button>
       </div>

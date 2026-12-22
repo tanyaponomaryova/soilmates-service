@@ -1,5 +1,16 @@
 /* Основа статичной навигации. Размеры, ховер и адаптив — в constructor-theme.css. */
-.app-header { align-items: center; }
-.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.nav__item { display: block; }
-.nav__item.is-disabled { user-select: none; }
+.app-header {
+  align-items: center;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.nav__item {
+  display: block;
+}
+.nav__item.is-disabled {
+  user-select: none;
+}

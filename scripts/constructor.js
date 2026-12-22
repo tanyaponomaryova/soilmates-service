@@ -1,5 +1,5 @@
 /*
- * Ripe · Конструктор грядки (экраны 2.1–2.3)
+ * Soilmates · Конструктор грядки (экраны 2.1–2.3)
  * Поиск и фильтры культур, распределение по ячейкам и зонам (клик «+» или drag & drop),
  * динамические подсказки, сводка урожая, карточка культуры (2.2), «Кто посадит» (2.3).
  * Навигация статична; скрипт отвечает только за конструктор.
@@ -11,15 +11,15 @@
   const byId = Object.fromEntries(D.cultures.map((c) => [c.id, c]));
   const ZONE_ORDER = ["greenhouse", "berries", "open"];
   const CELLS = D.plan.cells;
-  // Match each source photograph to its culture; no substitute photos for missing ones.
+  // Фотографии привязаны к идентификаторам, поэтому фильтр не меняет соответствие.
   const photos = {
-    tomato_cherry: 'tomato-yellow',
-    pepper: 'pepper',
-    cucumber: 'cucumber',
-    strawberry: 'strawberry',
+    tomato_cherry: "tomato-yellow",
+    pepper: "pepper",
+    cucumber: "cucumber",
+    strawberry: "strawberry",
   };
   const photoFor = (c) => photos[c.id];
-  const catalogOrder = ['strawberry', 'raspberry', 'tomato_cherry', 'cucumber', 'pepper'];
+  const catalogOrder = ["strawberry", "raspberry", "tomato_cherry", "cucumber", "pepper"];
 
   const state = {
     mode: "own", // "own" — свой выбор, "starter" — стартовый набор
@@ -34,6 +34,7 @@
     planting: { who: "gardener", date: "" },
   };
 
+  // У каждого режима свой массив. Свободная ячейка обозначается null.
   function fit(list) {
     const out = list.slice(0, CELLS);
     while (out.length < CELLS) out.push(null);
@@ -110,22 +111,25 @@
             renderCategories();
             renderList();
           },
-        })
-      )
+        }),
+      ),
     );
   }
 
   function visibleCultures() {
     const q = state.query.trim().toLowerCase();
-    return [...D.cultures].sort((a, b) => {
-      const rank = (c) => catalogOrder.includes(c.id) ? catalogOrder.indexOf(c.id) : catalogOrder.length;
-      return rank(a) - rank(b);
-    }).filter((c) => {
-      if (q && !c.name.toLowerCase().includes(q)) return false;
-      if (state.category === "all") return true;
-      if (state.category === "fast") return c.fast;
-      return c.category === state.category;
-    });
+    return [...D.cultures]
+      .sort((a, b) => {
+        const rank = (c) =>
+          catalogOrder.includes(c.id) ? catalogOrder.indexOf(c.id) : catalogOrder.length;
+        return rank(a) - rank(b);
+      })
+      .filter((c) => {
+        if (q && !c.name.toLowerCase().includes(q)) return false;
+        if (state.category === "all") return true;
+        if (state.category === "fast") return c.fast;
+        return c.category === state.category;
+      });
   }
 
   function renderList() {
@@ -136,10 +140,17 @@
 
     if (!items.length) {
       list.replaceChildren(
-        el("li", { class: "culture-empty" },
+        el(
+          "li",
+          { class: "culture-empty" },
           el("p", { text: `Ничего не нашли по запросу «${state.query}».` }),
-          el("button", { type: "button", class: "link", text: "Сбросить поиск", onclick: resetSearch })
-        )
+          el("button", {
+            type: "button",
+            class: "link",
+            text: "Сбросить поиск",
+            onclick: resetSearch,
+          }),
+        ),
       );
       return;
     }
@@ -174,14 +185,21 @@
           el("span", { class: "culture__thumb", "aria-hidden": "true" }),
           el(
             "button",
-            { type: "button", class: "culture__open", onclick: () => openCulture(c.id), title: "Открыть карточку культуры" },
+            {
+              type: "button",
+              class: "culture__open",
+              onclick: () => openCulture(c.id),
+              title: "Открыть карточку культуры",
+            },
             el("span", { class: "culture__name", text: c.name }),
             el("span", {
               class: "culture__meta",
               text: `${D.zones[c.zone].name} — ${c.perennial ? "многолетняя" : "~" + c.weeks + " нед."}`,
-            })
+            }),
           ),
-          inPlan && !isStarter() ? el("span", { class: "culture__badge", text: `×${inPlan}` }) : null,
+          inPlan && !isStarter()
+            ? el("span", { class: "culture__badge", text: `×${inPlan}` })
+            : null,
           el("button", {
             type: "button",
             class: "culture__add" + (isStarter() ? " is-text" : ""),
@@ -190,9 +208,9 @@
             "aria-label": addTitle,
             disabled,
             onclick: () => addCulture(c.id),
-          })
+          }),
         );
-      })
+      }),
     );
   }
 
@@ -221,10 +239,16 @@
       .map((z) =>
         el(
           "div",
-          { class: "zone" + (z === "free" ? " zone--free" : ""), style: `--zone-cells: ${groups[z].length}` },
-          el("p", { class: "zone__label", text: z === "free" ? "Свободные ячейки" : D.zones[z].name }),
-          el("div", { class: "zone__cells" }, groups[z].map(renderCell))
-        )
+          {
+            class: "zone" + (z === "free" ? " zone--free" : ""),
+            style: `--zone-cells: ${groups[z].length}`,
+          },
+          el("p", {
+            class: "zone__label",
+            text: z === "free" ? "Свободные ячейки" : D.zones[z].name,
+          }),
+          el("div", { class: "zone__cells" }, groups[z].map(renderCell)),
+        ),
       );
     root.replaceChildren(...zoneBlocks);
 
@@ -248,13 +272,36 @@
       },
       c
         ? [
-            el("button", { type: "button", class: "cell__name", "data-culture": c.id, onclick: () => openCulture(c.id) },
-              el("span", { class: "cell__photo", "aria-hidden": "true" },
-                photoFor(c) ? el("img", { src: "img/cultures/" + photoFor(c) + ".webp", alt: "", draggable: "false", width: "928", height: "1152" }) : null
+            el(
+              "button",
+              {
+                type: "button",
+                class: "cell__name",
+                "data-culture": c.id,
+                onclick: () => openCulture(c.id),
+              },
+              el(
+                "span",
+                { class: "cell__photo", "aria-hidden": "true" },
+                photoFor(c)
+                  ? el("img", {
+                      src: "img/cultures/" + photoFor(c) + ".webp",
+                      alt: "",
+                      draggable: "false",
+                      width: "928",
+                      height: "1152",
+                    })
+                  : null,
               ),
-              el("span", { class: "cell__label" + (photoFor(c) ? "" : " is-placeholder"), text: c.name })
+              el("span", {
+                class: "cell__label" + (photoFor(c) ? "" : " is-placeholder"),
+                text: c.name,
+              }),
             ),
-            el("span", { class: "cell__meta", text: c.perennial ? c.harvest : `урожай ${c.harvest}` }),
+            el("span", {
+              class: "cell__meta",
+              text: c.perennial ? c.harvest : `урожай ${c.harvest}`,
+            }),
             isStarter()
               ? null
               : el("button", {
@@ -266,7 +313,7 @@
                   onclick: () => removeCell(index),
                 }),
           ]
-        : el("span", { class: "cell__placeholder", text: isStarter() ? "—" : "Перетащите сюда" })
+        : el("span", { class: "cell__placeholder", text: isStarter() ? "—" : "Перетащите сюда" }),
     );
 
     if (!isStarter()) {
@@ -287,7 +334,7 @@
         toast(
           replaced
             ? `${byId[replaced].name} заменён на ${byId[dropped].name}`
-            : `${byId[dropped].name} → ${D.zones[byId[dropped].zone].name}`
+            : `${byId[dropped].name} → ${D.zones[byId[dropped].zone].name}`,
         );
       });
     }
@@ -301,7 +348,12 @@
     const unique = [...new Set(ids)];
     const hints = [];
     if (!ids.length) {
-      return [{ type: "info", text: "Добавьте культуры: перетащите их из списка в ячейки или нажмите «+»." }];
+      return [
+        {
+          type: "info",
+          text: "Добавьте культуры: перетащите их из списка в ячейки или нажмите «+».",
+        },
+      ];
     }
 
     // Зоны
@@ -309,9 +361,12 @@
       const inZone = unique.filter((id) => byId[id].zone === z);
       if (z === "greenhouse" && inZone.length) {
         const allTomatoes = inZone.every((id) => id.startsWith("tomato_"));
-        hints.push({ type: "ok", text: allTomatoes
-          ? "Томаты перенесены в теплицу — им нужно тепло."
-          : `${listNames(inZone)} — в теплицу: им нужно тепло.` });
+        hints.push({
+          type: "ok",
+          text: allTomatoes
+            ? "Томаты перенесены в теплицу — им нужно тепло."
+            : `${listNames(inZone)} — в теплицу: им нужно тепло.`,
+        });
       }
     }
 
@@ -328,9 +383,15 @@
       if (bad) {
         const tomatoCucumber = [a.id, b.id].includes("cucumber");
         if (tomatoCucumber) {
-          hints.push({ type: "warn", text: `${a.name} и ${b.name}: нужна разная влажность — посадим в разные секции теплицы.` });
+          hints.push({
+            type: "warn",
+            text: `${a.name} и ${b.name}: нужна разная влажность — посадим в разные секции теплицы.`,
+          });
         } else {
-          hints.push({ type: "warn", text: `${a.name} и ${b.name} плохо уживаются рядом. Садовник посадит их в разных концах зоны «${D.zones[a.zone].name}», но лучше заменить одну из культур.` });
+          hints.push({
+            type: "warn",
+            text: `${a.name} и ${b.name} плохо уживаются рядом. Садовник посадит их в разных концах зоны «${D.zones[a.zone].name}», но лучше заменить одну из культур.`,
+          });
         }
       } else if (good) {
         hints.push({ type: "ok", text: `${a.name} и ${b.name} — хорошие соседи.` });
@@ -340,16 +401,29 @@
     // Особенности культур
     for (const id of unique) {
       const c = byId[id];
-      if (c.perennial) hints.push({ type: "warn", text: `${c.name} — многолетняя культура: урожай со 2-го сезона. Ячейку стоит продлить на следующий год.` });
-      if (id === "strawberry") hints.push({ type: "ok", text: "Клубника ремонтантная даст урожай уже в первый сезон." });
-      if (id === "pea") hints.push({ type: "info", text: "Горох посадим у края ячейки — ему нужна опора." });
+      if (c.perennial)
+        hints.push({
+          type: "warn",
+          text: `${c.name} — многолетняя культура: урожай со 2-го сезона. Ячейку стоит продлить на следующий год.`,
+        });
+      if (id === "strawberry")
+        hints.push({ type: "ok", text: "Клубника ремонтантная даст урожай уже в первый сезон." });
+      if (id === "pea")
+        hints.push({ type: "info", text: "Горох посадим у края ячейки — ему нужна опора." });
       const n = countOf(id);
-      if (n > 1) hints.push({ type: "info", text: `${c.name} в ${n} ячейках: урожай ≈ ${fmtKg(c.yieldKg * n)} кг.` });
+      if (n > 1)
+        hints.push({
+          type: "info",
+          text: `${c.name} в ${n} ячейках: урожай ≈ ${fmtKg(c.yieldKg * n)} кг.`,
+        });
     }
 
     const hard = unique.filter((id) => byId[id].difficulty === "сложная");
     if (hard.length >= 2) {
-      hints.push({ type: "info", text: `${listNames(hard)} — сложные культуры. С форматом «${D.plan.care}» за ними присмотрит садовник.` });
+      hints.push({
+        type: "info",
+        text: `${listNames(hard)} — сложные культуры. С форматом «${D.plan.care}» за ними присмотрит садовник.`,
+      });
     }
 
     const fast = unique.filter((id) => byId[id].fast);
@@ -358,7 +432,10 @@
     }
 
     if (freeIndex() === -1 && !isStarter()) {
-      hints.push({ type: "info", text: `Все ${CELLS} ячейки заняты — уберите культуру для замены.` });
+      hints.push({
+        type: "info",
+        text: `Все ${CELLS} ячейки заняты — уберите культуру для замены.`,
+      });
     }
     return hints;
   }
@@ -373,11 +450,13 @@
     const icons = { ok: "✓", warn: "!", info: "i" };
     $("#hintList").replaceChildren(
       ...computeHints().map((h) =>
-        el("li", { class: `hint hint--${h.type}` },
+        el(
+          "li",
+          { class: `hint hint--${h.type}` },
           el("span", { class: "hint__icon", "aria-hidden": "true", text: icons[h.type] }),
-          el("span", { text: h.text })
-        )
-      )
+          el("span", { text: h.text }),
+        ),
+      ),
     );
   }
 
@@ -387,7 +466,9 @@
     const unique = [...new Set(filled())];
     const rows = $("#summaryRows");
     if (!unique.length) {
-      rows.replaceChildren(el("li", { class: "summary__empty", text: "Пока пусто — добавьте хотя бы одну культуру." }));
+      rows.replaceChildren(
+        el("li", { class: "summary__empty", text: "Пока пусто — добавьте хотя бы одну культуру." }),
+      );
     } else {
       rows.replaceChildren(
         ...unique.map((id) => {
@@ -396,15 +477,18 @@
           return el(
             "li",
             { class: "summary__row" },
-            el("span", { class: "summary__name" },
+            el(
+              "span",
+              { class: "summary__name" },
               el("strong", { text: c.name + (n > 1 ? ` ×${n}` : "") }),
-              el("span", { text: c.perennial ? c.harvest : `с ${c.harvest.replace("~", "~")}` })
+              el("span", { text: c.perennial ? c.harvest : `с ${c.harvest.replace("~", "~")}` }),
             ),
-            el("span", { class: "summary__kg", text: `≈ ${fmtKg(c.yieldKg * n)} кг` })
+            el("span", { class: "summary__kg", text: `≈ ${fmtKg(c.yieldKg * n)} кг` }),
           );
-        })
+        }),
       );
     }
+    // Повторяющаяся культура даёт урожай в каждой занятой ячейке.
     const total = filled().reduce((s, id) => s + byId[id].yieldKg, 0);
     $("#summaryTotal").textContent = `≈ ${fmtKg(total)} кг`;
 
@@ -464,7 +548,9 @@
     m.hidden = false;
     document.body.classList.add("has-modal");
     window.SoilmatesOverlay?.show(id);
-    const focusable = m.querySelector("[data-autofocus]:not(:disabled)") || m.querySelector("button:not(:disabled), input:not(:disabled), [href]");
+    const focusable =
+      m.querySelector("[data-autofocus]:not(:disabled)") ||
+      m.querySelector("button:not(:disabled), input:not(:disabled), [href]");
     if (focusable) focusable.focus();
   }
 
@@ -481,20 +567,29 @@
   function trapFocus(e) {
     const m = $$(".modal").find((x) => !x.hidden);
     if (!m || e.key !== "Tab") return;
-    const f = $$("button:not([disabled]), input:not([disabled]), [href]", m).filter((x) => x.offsetParent !== null);
+    const f = $$("button:not([disabled]), input:not([disabled]), [href]", m).filter(
+      (x) => x.offsetParent !== null,
+    );
     if (!f.length) return;
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
-    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+    const first = f[0],
+      last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      last.focus();
+      e.preventDefault();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      first.focus();
+      e.preventDefault();
+    }
   }
 
   /* 2.2 Карточка культуры */
   function openCulture(id) {
     const c = byId[id];
-    const names = (ids) => (ids.length ? ids.map((x) => byId[x].name.toLowerCase()).join(", ") : "—");
+    const names = (ids) =>
+      ids.length ? ids.map((x) => byId[x].name.toLowerCase()).join(", ") : "—";
     $("#cultureTitle").textContent = c.name;
     const photo = $("#culturePhoto");
-    // Keep an honest text placeholder for cultures without a source photograph.
+    // Если снимка нет, оставляем название культуры.
     photo.hidden = !photoFor(c);
     if (photoFor(c)) photo.src = "img/cultures/" + photoFor(c) + ".webp";
     else photo.removeAttribute("src");
@@ -512,7 +607,7 @@
         ["Урожай с ячейки", `≈ ${fmtKg(c.yieldKg)} кг за сезон`],
         ["Хорошие соседи", names(c.good)],
         ["Плохие соседи", names(c.bad)],
-      ].map(([k, v]) => el("div", { class: "kv" }, el("dt", { text: k }), el("dd", { text: v })))
+      ].map(([k, v]) => el("div", { class: "kv" }, el("dt", { text: k }), el("dd", { text: v }))),
     );
     $("#cultureNote").textContent = c.note;
 
@@ -527,7 +622,8 @@
       addCulture(id);
       closeModal("modalCulture");
     };
-    $("#cultureReason").textContent = reason || (inPlan ? `Уже в плане: ${inPlan} ${inPlan === 1 ? "ячейка" : "ячейки"}.` : "");
+    $("#cultureReason").textContent =
+      reason || (inPlan ? `Уже в плане: ${inPlan} ${inPlan === 1 ? "ячейка" : "ячейки"}.` : "");
     openModal("modalCulture");
   }
 
@@ -542,7 +638,11 @@
     const seasonStart = new Date(year, 4, 15);
     const min = today > seasonStart ? today : seasonStart;
     const iso = (d) =>
-      d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      d.getFullYear() +
+      "-" +
+      String(d.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(d.getDate()).padStart(2, "0");
     date.min = iso(min);
     date.max = iso(new Date(year, 5, 30));
     if (!date.value) date.value = date.min;
@@ -553,7 +653,9 @@
 
   function syncWho() {
     const who = $('input[name="who"]:checked').value;
-    $$(".option").forEach((o) => o.classList.toggle("is-selected", o.querySelector("input").checked));
+    $$(".option").forEach((o) =>
+      o.classList.toggle("is-selected", o.querySelector("input").checked),
+    );
     $("#plantDateLabel").textContent = who === "self" ? "Когда приедете сажать" : "Дата посадки";
     $("#plantDateNote").textContent =
       who === "self"
@@ -579,7 +681,20 @@
   }
 
   function formatDate(iso) {
-    const m = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+    const m = [
+      "января",
+      "февраля",
+      "марта",
+      "апреля",
+      "мая",
+      "июня",
+      "июля",
+      "августа",
+      "сентября",
+      "октября",
+      "ноября",
+      "декабря",
+    ];
     const [y, mo, d] = iso.split("-").map(Number);
     return y === new Date().getFullYear() ? `${d} ${m[mo - 1]}` : `${d} ${m[mo - 1]} ${y}`;
   }
@@ -598,22 +713,35 @@
   /* ---------------------------------------------------------- Инициализация */
 
   function init() {
-    // A regular mouse wheel also scrolls the horizontal category strip.
-    // At either end, let the event continue so the page can scroll normally.
+    // Колесо мыши прокручивает категории по горизонтали.
+    // На краю списка возвращаем прокрутку странице.
     const categories = $("#categoryChips");
-    categories.addEventListener("wheel", (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-      const step = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? categories.clientWidth : 1);
-      const limit = categories.scrollWidth - categories.clientWidth;
-      if (limit <= 0 || (step < 0 && categories.scrollLeft <= 0) ||
-          (step > 0 && categories.scrollLeft >= limit - 1)) return;
-      e.preventDefault();
-      categories.scrollLeft += step;
-    }, { passive: false });
+    categories.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+        const step =
+          e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? categories.clientWidth : 1);
+        const limit = categories.scrollWidth - categories.clientWidth;
+        if (
+          limit <= 0 ||
+          (step < 0 && categories.scrollLeft <= 0) ||
+          (step > 0 && categories.scrollLeft >= limit - 1)
+        )
+          return;
+        e.preventDefault();
+        categories.scrollLeft += step;
+      },
+      { passive: false },
+    );
     categories.addEventListener("keydown", (e) => {
       if (e.target !== categories) return;
-      const distance = { ArrowLeft: -100, ArrowRight: 100,
-        Home: -categories.scrollWidth, End: categories.scrollWidth }[e.key];
+      const distance = {
+        ArrowLeft: -100,
+        ArrowRight: 100,
+        Home: -categories.scrollWidth,
+        End: categories.scrollWidth,
+      }[e.key];
       if (distance === undefined) return;
       e.preventDefault();
       categories.scrollLeft += distance;
@@ -624,17 +752,21 @@
       renderList();
     });
 
-    $$(".segmented__btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    $$(".segmented__btn").forEach((b) =>
+      b.addEventListener("click", () => setMode(b.dataset.mode)),
+    );
 
     $("#saveBtn").addEventListener("click", openWho);
     $("#whoConfirm").addEventListener("click", confirmWho);
     $$('input[name="who"]').forEach((r) => r.addEventListener("change", syncWho));
 
-    $$("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.dataset.close)));
+    $$("[data-close]").forEach((b) =>
+      b.addEventListener("click", () => closeModal(b.dataset.close)),
+    );
     $$(".modal").forEach((m) =>
       m.addEventListener("mousedown", (e) => {
         if (e.target === m) closeModal(m.id);
-      })
+      }),
     );
 
     document.addEventListener("keydown", (e) => {

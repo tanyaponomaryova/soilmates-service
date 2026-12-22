@@ -1,6 +1,6 @@
 /* Общие основы конструктора; оформление загружается следом из constructor-theme.css. */
-@import url('font.css');
-@import url('base.css');
-@import url('header.css');
-@import url('constructor.css');
-@import url('adaptive.css');
+@import url("font.css");
+@import url("base.css");
+@import url("header.css");
+@import url("constructor.css");
+@import url("adaptive.css");

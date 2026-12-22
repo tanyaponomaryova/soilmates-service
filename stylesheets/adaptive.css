@@ -1,5 +1,7 @@
 /* Адаптив конструктора находится в constructor-theme.css.
    Сохраняем общее уважение к настройке уменьшенного движения. */
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * {
+    transition: none !important;
+  }
 }
