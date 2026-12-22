@@ -11,6 +11,15 @@
   const byId = Object.fromEntries(D.cultures.map((c) => [c.id, c]));
   const ZONE_ORDER = ["greenhouse", "berries", "open"];
   const CELLS = D.plan.cells;
+  // Original photos extracted from the locally saved Figma design.
+  const photos = {
+    tomato_cherry: 'tomato-cherry',
+    tomato_bull: 'tomato-bull',
+    strawberry: 'strawberry',
+    basil: 'basil',
+  };
+  const photoFor = (c) => photos[c.id];
+  const catalogOrder = ['strawberry', 'raspberry', 'tomato_cherry', 'cucumber', 'pepper'];
 
   const state = {
     mode: "own", // "own" — свой выбор, "starter" — стартовый набор
@@ -97,7 +106,7 @@
           "aria-pressed": String(state.category === cat.id),
           text: cat.name,
           onclick: () => {
-            state.category = cat.id;
+            state.category = state.category === cat.id ? "all" : cat.id;
             renderCategories();
             renderList();
           },
@@ -108,7 +117,10 @@
 
   function visibleCultures() {
     const q = state.query.trim().toLowerCase();
-    return D.cultures.filter((c) => {
+    return [...D.cultures].sort((a, b) => {
+      const rank = (c) => catalogOrder.includes(c.id) ? catalogOrder.indexOf(c.id) : catalogOrder.length;
+      return rank(a) - rank(b);
+    }).filter((c) => {
       if (q && !c.name.toLowerCase().includes(q)) return false;
       if (state.category === "all") return true;
       if (state.category === "fast") return c.fast;
@@ -166,7 +178,7 @@
             el("span", { class: "culture__name", text: c.name }),
             el("span", {
               class: "culture__meta",
-              text: `${D.zones[c.zone].name} · ${c.perennial ? c.harvest : "урожай " + c.harvest}`,
+              text: `${D.zones[c.zone].name} — ${c.perennial ? "многолетняя" : "~" + c.weeks + " нед."}`,
             })
           ),
           inPlan && !isStarter() ? el("span", { class: "culture__badge", text: `×${inPlan}` }) : null,
@@ -208,7 +220,7 @@
       .map((z) =>
         el(
           "div",
-          { class: "zone" + (z === "free" ? " zone--free" : "") },
+          { class: "zone" + (z === "free" ? " zone--free" : ""), style: `--zone-cells: ${groups[z].length}` },
           el("p", { class: "zone__label", text: z === "free" ? "Свободные ячейки" : D.zones[z].name }),
           el("div", { class: "zone__cells" }, groups[z].map(renderCell))
         )
@@ -217,8 +229,9 @@
 
     $("#cellsHint").textContent = isStarter()
       ? "Стартовый набор уже расставлен и подобран под зоны площадки — он точно вырастет."
-      : "Перетащите культуру из списка в ячейку или нажмите «+». Зону система выберет сама.";
+      : "Распределение культур по зонам автоматическое";
     $("#cellsCounter").textContent = `${filled().length} из ${CELLS} занято`;
+    $("#cellsTitle").textContent = `Ваши ${CELLS} ячейки`;
   }
 
   function renderCell(index) {
@@ -234,7 +247,12 @@
       },
       c
         ? [
-            el("button", { type: "button", class: "cell__name", text: c.name, onclick: () => openCulture(c.id) }),
+            el("button", { type: "button", class: "cell__name", "data-culture": c.id, onclick: () => openCulture(c.id) },
+              el("span", { class: "cell__photo", "aria-hidden": "true" },
+                photoFor(c) ? el("img", { src: "img/cultures/" + photoFor(c) + ".webp", alt: "", draggable: "false", width: "928", height: "1152" }) : null
+              ),
+              el("span", { class: "cell__label" + (photoFor(c) ? "" : " is-placeholder"), text: c.name })
+            ),
             el("span", { class: "cell__meta", text: c.perennial ? c.harvest : `урожай ${c.harvest}` }),
             isStarter()
               ? null
@@ -289,7 +307,10 @@
     for (const z of ZONE_ORDER) {
       const inZone = unique.filter((id) => byId[id].zone === z);
       if (z === "greenhouse" && inZone.length) {
-        hints.push({ type: "ok", text: `${listNames(inZone)} — в теплицу: ${D.zones[z].why}.` });
+        const allTomatoes = inZone.every((id) => id.startsWith("tomato_"));
+        hints.push({ type: "ok", text: allTomatoes
+          ? "Томаты перенесены в теплицу — им нужно тепло."
+          : `${listNames(inZone)} — в теплицу: им нужно тепло.` });
       }
     }
 
@@ -332,11 +353,11 @@
 
     const fast = unique.filter((id) => byId[id].fast);
     if (!fast.length && !isStarter()) {
-      hints.push({ type: "info", text: "Нет быстрых культур: первый урожай будет не раньше июля. Редис или салат дадут результат уже через 3–4 недели." });
+      hints.push({ type: "info", text: "Редис или салат дадут урожай через 3–4 недели." });
     }
 
     if (freeIndex() === -1 && !isStarter()) {
-      hints.push({ type: "info", text: `Все ${CELLS} ячейки заняты. Чтобы добавить культуру, освободите ячейку.` });
+      hints.push({ type: "info", text: `Все ${CELLS} ячейки заняты — уберите культуру для замены.` });
     }
     return hints;
   }
@@ -451,7 +472,8 @@
     if (!m || m.hidden) return;
     m.hidden = true;
     if (!$$(".modal").some((x) => !x.hidden)) document.body.classList.remove("has-modal");
-    if (lastFocus) lastFocus.focus();
+    if (lastFocus?.isConnected) lastFocus.focus();
+    else $("#cultureSearch").focus();
   }
 
   function trapFocus(e) {
@@ -469,6 +491,12 @@
     const c = byId[id];
     const names = (ids) => (ids.length ? ids.map((x) => byId[x].name.toLowerCase()).join(", ") : "—");
     $("#cultureTitle").textContent = c.name;
+    const photo = $("#culturePhoto");
+    // Keep an honest text placeholder for cultures without a source photograph.
+    photo.hidden = !photoFor(c);
+    if (photoFor(c)) photo.src = "img/cultures/" + photoFor(c) + ".webp";
+    else photo.removeAttribute("src");
+    photo.alt = photoFor(c) ? c.name : "";
     const chips = [
       el("span", { class: "chip is-static", text: D.zones[c.zone].name }),
       el("span", { class: "chip is-static", text: "Сложность: " + c.difficulty }),
@@ -492,7 +520,7 @@
     if (isStarter()) reason = "В режиме «Стартовый набор» культуры не меняются.";
     else if (freeIndex() === -1) reason = "Все ячейки заняты — освободите одну в плане.";
     add.disabled = Boolean(reason);
-    add.textContent = inPlan ? "Добавить ещё в одну ячейку" : "Добавить в ячейку";
+    add.textContent = inPlan ? "Добавить ещё" : "Добавить в ячейку";
     add.onclick = () => {
       addCulture(id);
       closeModal("modalCulture");

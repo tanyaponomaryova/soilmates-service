@@ -3,34 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Конструктор грядки · Ripe</title>
+    <title>План посадок · Soilmates</title>
     <link rel="icon" type="image/png" href="img/seeds/04.png">
     <!-- Шрифт подключается в stylesheets/font.css -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="stylesheets/style.css" />
+    <link rel="stylesheet" href="stylesheets/constructor-theme.css" />
     <script src="scripts/cultures.js" defer></script>
     <script src="scripts/header.js" defer></script>
     <script src="scripts/constructor.js" defer></script>
     <script src="scripts/seed-config.js"></script>
     <script src="scripts/splash.js"></script>
   </head>
-  <body>
+  <body class="constructor-page">
     <div id="splash">
       <div id="splashSeeds" class="splash-seeds"></div>
-    </div>
     </div>
 
     <!-- ========================== Шапка сервиса ========================== -->
     <header class="app-header">
       <div class="app-header__left">
-        <a class="logo" href="index.html" data-main-link aria-label="Ripe — на главную">
-          <img class="logo__mark" src="img/logo.svg" alt="" width="28" height="28" />
-          <span class="logo__text">Ripe</span>
+        <a class="logo" href="index.html" data-main-link aria-label="Soilmates — на главную">
+          <span class="logo__monogram" aria-hidden="true"><span>S</span><span>m</span></span><span class="sr-only">Soilmates</span>
         </a>
 
         <nav class="nav" id="mainNav" aria-label="Разделы сервиса">
-          <span class="nav__item is-disabled" aria-disabled="true" title="Недоступно в этой версии">Моя грядка</span>
+          <div class="place-switch">
+            <button id="placeBtn" class="place-switch__btn nav__item" type="button" title="Площадка «Опушка»" aria-label="Выбрать площадку. Текущая: Опушка" aria-haspopup="menu" aria-expanded="false" aria-controls="placeMenu">Площадка «Опушка»</button>
+            <ul id="placeMenu" class="place-switch__menu" role="menu" aria-label="Площадки" hidden></ul>
+          </div>
           <a class="nav__item is-active" href="constructor.html" aria-current="page">Конструктор</a>
           <span class="nav__item is-disabled" aria-disabled="true" title="Недоступно в этой версии">Календарь</span>
           <span class="nav__item is-disabled" aria-disabled="true" title="Недоступно в этой версии">Огород</span>
@@ -39,12 +41,6 @@
       </div>
 
       <div class="app-header__right">
-        <div class="place-switch">
-          <button id="placeBtn" class="place-switch__btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="placeMenu">
-            Площадка «Опушка» <span aria-hidden="true">▾</span>
-          </button>
-          <ul id="placeMenu" class="place-switch__menu" role="menu" aria-label="Площадки" hidden></ul>
-        </div>
         <button class="icon-btn" type="button" disabled title="Уведомления недоступны в этой версии" aria-label="Уведомления"></button>
         <button class="avatar" type="button" disabled title="Профиль недоступен в этой версии" aria-label="Профиль"></button>
       </div>
@@ -88,7 +84,7 @@
 
       <div class="layout">
         <!-- Каталог культур -->
-        <section class="card catalog" aria-labelledby="catalogTitle">
+        <section class="card catalog" data-step="ШАГ 1" aria-labelledby="catalogTitle">
           <div class="catalog__head">
             <h2 id="catalogTitle">Культуры</h2>
             <span id="cultureCount" class="muted small"></span>
@@ -99,7 +95,7 @@
               id="cultureSearch"
               class="field__input"
               type="search"
-              placeholder="Томат, базилик…"
+              placeholder="напр. базилик"
               autocomplete="off"
             />
           </label>
@@ -118,7 +114,7 @@
 
         <!-- Ячейки + подсказки -->
         <div class="center">
-          <section class="card" aria-labelledby="cellsTitle">
+          <section class="card cells-card" data-step="ШАГ 2" aria-labelledby="cellsTitle">
             <div class="card__head">
               <h2 id="cellsTitle">Ваши ячейки</h2>
               <span id="cellsCounter" class="muted small"></span>
@@ -127,15 +123,15 @@
             <div id="cellZones" class="zones"></div>
           </section>
 
-          <section class="card" aria-labelledby="hintsTitle">
+          <section class="card hints-card" aria-labelledby="hintsTitle">
             <h2 id="hintsTitle" class="h3">Подсказки</h2>
             <ul id="hintList" class="hints" aria-live="polite"></ul>
           </section>
         </div>
 
         <!-- Сводка -->
-        <aside class="card summary" aria-labelledby="summaryTitle">
-          <h2 id="summaryTitle">Сводка</h2>
+        <aside class="card summary" data-step="ШАГ 3" aria-labelledby="summaryTitle">
+          <h2 id="summaryTitle">Итого</h2>
           <ul id="summaryRows" class="summary__rows"></ul>
           <hr />
           <div class="kv kv--strong">
@@ -164,7 +160,7 @@
       disabled
       title="Чат с агрономом недоступен в этой версии"
     >
-      <span class="fab__dot" aria-hidden="true"></span>Спросить агронома
+      <span aria-hidden="true">?</span><span class="sr-only">Спросить агронома</span>
     </button>
 
     <!-- ========================== Экран 2.2: Карточка культуры ========================== -->
@@ -186,7 +182,7 @@
             ✕
           </button>
         </div>
-        <div class="placeholder" aria-hidden="true">Фото культуры</div>
+        <img id="culturePhoto" class="culture-photo" alt="" width="518" height="199" />
         <div id="cultureChips" class="chips"></div>
         <dl id="cultureFacts" class="facts"></dl>
         <p id="cultureNote" class="muted"></p>
@@ -231,7 +227,7 @@
           </button>
         </div>
         <p class="muted">
-          План готов. Выберите, как растения попадут в ячейки.
+          План сохранён.<br />Выберите, как растения попадут в ячейки.
         </p>
 
         <fieldset class="options">
@@ -241,7 +237,7 @@
             <span class="option__radio" aria-hidden="true"></span>
             <span class="option__text">
               <strong>Приеду и посажу сам</strong>
-              <span>Садовник подготовит ячейки и рассаду к вашему приезду</span>
+              <span>Выберите день — садовник подготовит ячейки и рассаду</span>
             </span>
           </label>
           <label class="option">
