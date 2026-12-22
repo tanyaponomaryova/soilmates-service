@@ -119,12 +119,32 @@
 .constructor-page .cells-card { padding: 16px 0 23px; }
 .constructor-page .cells-card .card__head { padding: 0 20px; }
 .constructor-page #cellsHint { margin: 10px 24px 12px; line-height: 18px; font-size: 16px; }
-.constructor-page .zones { flex-wrap: nowrap; gap: 0; border-top: 1px solid #e1e1e3; border-bottom: 1px solid #e1e1e3; padding: 0 8px; }
-.constructor-page .zone { flex: var(--zone-cells) 1 0; min-width: 0; border: 0; border-radius: 0; padding: 6px 10px 16px; gap: 10px; }
-.constructor-page .zone + .zone { border-left: 1px solid #e1e1e3; }
-.constructor-page .zone__label { color: var(--muted); font-size: 16px; font-weight: 400; line-height: 15px; white-space: nowrap; }
-.constructor-page .zone__cells { gap: 8px; min-width: 0; }
-.constructor-page .cell { width: 0; flex: 1 1 0; height: auto; aspect-ratio: 122.5 / 123; min-width: 0; padding: 0; border-radius: 4px; }
+/* All cells share one grid. Zone wrappers group data without recalculating widths. */
+.constructor-page .zones {
+  display: grid; grid-template-columns: repeat(var(--total-cells, 4), minmax(0, 1fr));
+  gap: 10px 8px; border-top: 1px solid #e1e1e3; border-bottom: 1px solid #e1e1e3;
+  padding: 0 18px;
+}
+.constructor-page .zone, .constructor-page .zone__cells { display: contents; }
+.constructor-page .zone__label {
+  grid-row: 1; grid-column: span var(--zone-cells); position: relative; min-width: 0;
+  margin: 6px 0 0; color: var(--muted); font-size: 16px; font-weight: 400;
+  line-height: 15px; white-space: normal; overflow-wrap: anywhere;
+}
+.constructor-page .cell {
+  grid-row: 2; align-self: start; width: 100%; height: auto;
+  aspect-ratio: 122.5 / 123; min-width: 0; min-height: 0; margin-bottom: 16px;
+  padding: 0; border-radius: 4px;
+}
+.constructor-page .cell__placeholder { max-width: 100%; overflow-wrap: anywhere; }
+/* Draw zone boundaries in the gutters so borders cannot change a cell's width. */
+.constructor-page .zone + .zone .zone__label::before,
+.constructor-page .zone + .zone .zone__cells > .cell:first-child::before {
+  content: ''; position: absolute; left: -4px; width: 1px;
+  background: #e1e1e3; pointer-events: none;
+}
+.constructor-page .zone + .zone .zone__label::before { top: -6px; bottom: -10px; }
+.constructor-page .zone + .zone .zone__cells > .cell:first-child::before { top: 0; bottom: -16px; }
 .constructor-page .cell.is-filled { border: 0; background: #e3e3e8; }
 .constructor-page .cell.is-free { font-size: 14px; padding: 4px; }
 .constructor-page .cell__name { width: 100%; height: 100%; border-radius: inherit; position: relative; overflow: hidden; }
@@ -242,9 +262,9 @@
   .constructor-page .catalog { height: 430px; }
   .constructor-page .culture__name, .constructor-page .field__label, .constructor-page .chip { font-size: 18px; }
   .constructor-page .culture__meta { font-size: 13px; padding-left: 16px; }
-  .constructor-page .zones { flex-wrap: wrap; padding: 0 4px; }
-  .constructor-page .zone { flex-basis: calc(var(--zone-cells) * 25%); }
+  .constructor-page .zones { padding: 0 14px; }
   .constructor-page .zone__label { font-size: 12px; min-height: 28px; line-height: 14px; }
+  .constructor-page .cell__placeholder { font-size: 10px; line-height: 1.2; }
   .constructor-page #cellsHint { font-size: 13px; margin: 8px 16px 12px; }
   .constructor-page .cell__remove { opacity: 1; width: 26px; height: 26px; }
   .constructor-page .hint { font-size: 13px; line-height: 18px; }

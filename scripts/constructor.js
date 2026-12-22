@@ -209,6 +209,7 @@
 
   function renderCells() {
     const root = $("#cellZones");
+    root.style.setProperty("--total-cells", String(CELLS));
     const groups = {};
     cells().forEach((id, i) => {
       const key = id ? byId[id].zone : "free";
