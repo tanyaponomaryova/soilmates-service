@@ -11,12 +11,12 @@
   const byId = Object.fromEntries(D.cultures.map((c) => [c.id, c]));
   const ZONE_ORDER = ["greenhouse", "berries", "open"];
   const CELLS = D.plan.cells;
-  // Original photos extracted from the locally saved Figma design.
+  // Match each source photograph to its culture; no substitute photos for missing ones.
   const photos = {
-    tomato_cherry: 'tomato-cherry',
-    tomato_bull: 'tomato-bull',
+    tomato_cherry: 'tomato-yellow',
+    pepper: 'pepper',
+    cucumber: 'cucumber',
     strawberry: 'strawberry',
-    basil: 'basil',
   };
   const photoFor = (c) => photos[c.id];
   const catalogOrder = ['strawberry', 'raspberry', 'tomato_cherry', 'cucumber', 'pepper'];
@@ -449,7 +449,6 @@
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-pressed", String(on));
     });
-    $("#starterNote").hidden = mode !== "starter";
     markDirty();
     renderPlan();
   }
@@ -463,7 +462,8 @@
     const m = document.getElementById(id);
     m.hidden = false;
     document.body.classList.add("has-modal");
-    const focusable = m.querySelector("[data-autofocus]") || m.querySelector("button, input, [href]");
+    window.SoilmatesOverlay?.show(id);
+    const focusable = m.querySelector("[data-autofocus]:not(:disabled)") || m.querySelector("button:not(:disabled), input:not(:disabled), [href]");
     if (focusable) focusable.focus();
   }
 
@@ -471,6 +471,7 @@
     const m = document.getElementById(id);
     if (!m || m.hidden) return;
     m.hidden = true;
+    window.SoilmatesOverlay?.hide(id);
     if (!$$(".modal").some((x) => !x.hidden)) document.body.classList.remove("has-modal");
     if (lastFocus?.isConnected) lastFocus.focus();
     else $("#cultureSearch").focus();
@@ -596,6 +597,27 @@
   /* ---------------------------------------------------------- Инициализация */
 
   function init() {
+    // A regular mouse wheel also scrolls the horizontal category strip.
+    // At either end, let the event continue so the page can scroll normally.
+    const categories = $("#categoryChips");
+    categories.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const step = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? categories.clientWidth : 1);
+      const limit = categories.scrollWidth - categories.clientWidth;
+      if (limit <= 0 || (step < 0 && categories.scrollLeft <= 0) ||
+          (step > 0 && categories.scrollLeft >= limit - 1)) return;
+      e.preventDefault();
+      categories.scrollLeft += step;
+    }, { passive: false });
+    categories.addEventListener("keydown", (e) => {
+      if (e.target !== categories) return;
+      const distance = { ArrowLeft: -100, ArrowRight: 100,
+        Home: -categories.scrollWidth, End: categories.scrollWidth }[e.key];
+      if (distance === undefined) return;
+      e.preventDefault();
+      categories.scrollLeft += distance;
+    });
+
     $("#cultureSearch").addEventListener("input", (e) => {
       state.query = e.target.value;
       renderList();

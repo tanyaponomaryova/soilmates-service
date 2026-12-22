@@ -4,19 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>План посадок · Soilmates</title>
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href="img/logo-dark.svg" />
     <!-- Шрифт подключается в stylesheets/font.css -->
     <link rel="stylesheet" href="stylesheets/style.css" />
     <link rel="stylesheet" href="stylesheets/constructor-theme.css" />
     <script src="scripts/cultures.js" defer></script>
+    <script src="scripts/overlay.js" defer></script>
     <script src="scripts/constructor.js" defer></script>
   </head>
   <body class="constructor-page">
+    <div id="pageBackdrop" class="page-backdrop" hidden aria-hidden="true"></div>
+    <div id="splash" class="splash" role="status" aria-live="polite" hidden>
+      <img class="splash__logo" src="img/logo-white.svg" alt="Soilmates" width="66" height="136" fetchpriority="high" />
+      <span class="sr-only">Загружаем план посадок…</span>
+    </div>
     <!-- ========================== Шапка сервиса ========================== -->
     <header class="app-header">
       <div class="app-header__left">
         <div class="logo" role="img" aria-label="Soilmates">
-          <span class="logo__monogram" aria-hidden="true"><span>S</span><span>m</span></span>
+          <img class="logo__image" src="img/logo-dark.svg" alt="" width="33" height="68" />
         </div>
 
         <nav class="nav" id="mainNav" aria-label="Разделы сервиса">
@@ -54,12 +60,6 @@
         </div>
       </div>
 
-      <p id="starterNote" class="banner" hidden>
-        Стартовый набор с гарантией: подобран под зоны площадки и точно
-        вырастет. Чтобы менять культуры, переключитесь на «Свой выбор» — ваш
-        план сохранится.
-      </p>
-
       <div class="layout">
         <!-- Каталог культур -->
         <section class="card catalog" data-step="ШАГ 1" aria-labelledby="catalogTitle">
@@ -79,6 +79,7 @@
           </label>
           <div
             id="categoryChips"
+            tabindex="0"
             class="chips"
             role="group"
             aria-label="Категории"
