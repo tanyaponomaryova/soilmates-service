@@ -1,19 +1,5 @@
 /* Soilmates / constructor. Values follow the saved 1440 × 900 Figma screens.
-   This stylesheet is loaded only by constructor.html; the home page is unchanged. */
-@font-face {
-  font-family: 'Soilmates Mono';
-  src: url('../fonts/DejaVuSansMono.ttf') format('truetype');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Soilmates Brog';
-  src: url('../fonts/CopyrightBolditalicStudio-BrogMediumTrial.otf') format('opentype');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
+   This stylesheet is loaded only by constructor.html. Fonts are defined in font.css. */
 .constructor-page {
   --font: 'Soilmates Mono', 'DejaVu Sans Mono', monospace;
   --ink: #1e1e1e;
@@ -48,8 +34,7 @@
 .constructor-page button, .constructor-page a, .constructor-page input { -webkit-tap-highlight-color: transparent; }
 .constructor-page :focus-visible { outline: 2px solid #364c4f; outline-offset: 3px; }
 
-/* Narrow navigation rail. Labels remain available to assistive technology
-   and appear on hover/focus; the compact neutral tiles match the source. */
+/* Static navigation rail. Accessible labels, hover animation and disabled cursor. */
 .constructor-page .app-header {
   position: fixed; inset: 0 auto 0 0; width: var(--rail); height: 100dvh;
   z-index: 20; padding: 16px 12px 18px; border: 0; border-right: 1px solid rgb(0 0 0 / 5%);
@@ -57,7 +42,8 @@
   box-shadow: none;
 }
 .constructor-page .app-header__left { display: contents; }
-.constructor-page .logo { order: 3; margin-top: auto; color: #182627; text-decoration: none; }
+.constructor-page .logo { order: 3; margin-top: auto; color: #182627; text-decoration: none; cursor: not-allowed; transition: opacity .15s; }
+.constructor-page .logo:hover { opacity: .7; }
 .constructor-page .logo__monogram { width: 40px; display: flex; align-items: center; flex-direction: column; }
 .constructor-page .logo__monogram > :first-child { font: bold 50px/.9 Georgia, serif; height: 41px; }
 .constructor-page .logo__monogram > :last-child { border: 2px solid currentColor; width: 31px; height: 33px; text-align: center; font: 26px/27px var(--font); }
@@ -68,12 +54,9 @@
   text-indent: 60px; opacity: 1; color: var(--ink); font-size: 14px;
 }
 .constructor-page .nav__item.is-active { display: none; }
-.constructor-page .nav__item:hover, .constructor-page .nav__item:focus-visible { overflow: visible; width: max-content; min-width: 40px; text-indent: 0; padding: 10px 12px; box-shadow: 0 2px 12px #0001; }
-.constructor-page .nav__item.is-disabled { cursor: default; }
-.constructor-page .place-switch__menu { left: 52px; right: auto; top: 0; width: min(300px, calc(100vw - 90px)); border-radius: 4px; font-size: 14px; letter-spacing: -.03em; }
-.constructor-page .place-switch__btn:hover { width: 40px; padding: 0; text-indent: 60px; overflow: hidden; }
-.constructor-page .app-header__right { display: none; }
-.constructor-page .burger { display: none; }
+.constructor-page .nav__item:hover { background: #d7d9e0; transform: translateY(-2px); box-shadow: 0 2px 8px #0001; }
+.constructor-page .nav__item.is-disabled { cursor: not-allowed; }
+.constructor-page .nav__item { transition: background .15s, transform .15s, box-shadow .15s; }
 
 .constructor-page .page--constructor {
   margin-left: var(--rail); padding: 19px 23px 105px 22px; min-width: 0;
@@ -258,8 +241,6 @@
   .constructor-page .logo__monogram > :last-child { width: 24px; height: 27px; font-size: 20px; line-height: 22px; }
   .constructor-page .nav { flex-direction: row; gap: 8px; }
   .constructor-page .nav__item { width: 32px; height: 32px; }
-  .constructor-page .place-switch__menu { position: fixed; left: 16px; right: 16px; top: 56px; width: auto; }
-  .constructor-page .nav__item:hover, .constructor-page .nav__item:focus-visible { width: 32px; min-width: 32px; overflow: hidden; text-indent: 60px; padding: 0; }
   .constructor-page .page--constructor { padding: 22px 16px 116px; width: 100%; margin: 0; }
   .constructor-page h1 { font-size: 40px; }
   .constructor-page h2 { font-size: 36px; }

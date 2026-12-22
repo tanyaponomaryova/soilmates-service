@@ -4,52 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>План посадок · Soilmates</title>
-    <link rel="icon" type="image/png" href="img/seeds/04.png">
+    <link rel="icon" href="data:," />
     <!-- Шрифт подключается в stylesheets/font.css -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="stylesheets/style.css" />
     <link rel="stylesheet" href="stylesheets/constructor-theme.css" />
     <script src="scripts/cultures.js" defer></script>
-    <script src="scripts/header.js" defer></script>
     <script src="scripts/constructor.js" defer></script>
-    <script src="scripts/seed-config.js"></script>
-    <script src="scripts/splash.js"></script>
   </head>
   <body class="constructor-page">
-    <div id="splash">
-      <div id="splashSeeds" class="splash-seeds"></div>
-    </div>
-
     <!-- ========================== Шапка сервиса ========================== -->
     <header class="app-header">
       <div class="app-header__left">
-        <a class="logo" href="index.html" data-main-link aria-label="Soilmates — на главную">
-          <span class="logo__monogram" aria-hidden="true"><span>S</span><span>m</span></span><span class="sr-only">Soilmates</span>
-        </a>
+        <div class="logo" role="img" aria-label="Soilmates">
+          <span class="logo__monogram" aria-hidden="true"><span>S</span><span>m</span></span>
+        </div>
 
         <nav class="nav" id="mainNav" aria-label="Разделы сервиса">
-          <div class="place-switch">
-            <button id="placeBtn" class="place-switch__btn nav__item" type="button" title="Площадка «Опушка»" aria-label="Выбрать площадку. Текущая: Опушка" aria-haspopup="menu" aria-expanded="false" aria-controls="placeMenu">Площадка «Опушка»</button>
-            <ul id="placeMenu" class="place-switch__menu" role="menu" aria-label="Площадки" hidden></ul>
-          </div>
-          <a class="nav__item is-active" href="constructor.html" aria-current="page">Конструктор</a>
-          <span class="nav__item is-disabled" aria-disabled="true" title="Недоступно в этой версии">Календарь</span>
-          <span class="nav__item is-disabled" aria-disabled="true" title="Недоступно в этой версии">Огород</span>
-          <span class="nav__item is-disabled" aria-disabled="true" title="Недоступно в этой версии">Урожай</span>
+          <span class="nav__item is-disabled" aria-disabled="true" title="Площадка «Опушка» — недоступно">Площадка «Опушка»</span>
+          <span class="nav__item is-active is-disabled" aria-current="page" aria-disabled="true">Конструктор</span>
+          <span class="nav__item is-disabled" aria-disabled="true" title="Календарь — недоступно">Календарь</span>
+          <span class="nav__item is-disabled" aria-disabled="true" title="Огород — недоступно">Огород</span>
+          <span class="nav__item is-disabled" aria-disabled="true" title="Урожай — недоступно">Урожай</span>
         </nav>
       </div>
 
-      <div class="app-header__right">
-        <button class="icon-btn" type="button" disabled title="Уведомления недоступны в этой версии" aria-label="Уведомления"></button>
-        <button class="avatar" type="button" disabled title="Профиль недоступен в этой версии" aria-label="Профиль"></button>
-      </div>
-
-      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">
-        <span class="burger__line"></span>
-        <span class="burger__line"></span>
-        <span class="burger__line"></span>
-      </button>
     </header>
 
     <!-- ========================== Экран 2.1: Конструктор ========================== -->
